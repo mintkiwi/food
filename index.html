@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>칼로리 기록</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101216">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --ink: #101216;
+    --white: #FFFFFF;
+    --field: #F4F5F7;
+    --line: #E7E9ED;
+    --line-strong: #D3D7DE;
+    --muted: #767C88;
+    --kcal: #B45309;
+    --protein: #2743C9;
+    --danger: #C8302B;
+
+    /* G-2 액자 수치 */
+    --frame: 8px;
+    --frame-top: 15px;
+    --stage-radius: 15px;
+    --fab: 58px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--ink);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+                 'Noto Sans KR', 'Malgun Gothic', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--protein); outline-offset: 2px; border-radius: 6px; }
+
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: -0.02em; }
+
+  /* ---------- 검정 액자 ---------- */
+  .frame {
+    height: 100dvh;
+    padding: calc(env(safe-area-inset-top) + var(--frame-top))
+             calc(env(safe-area-inset-right) + var(--frame))
+             calc(env(safe-area-inset-bottom) + var(--frame))
+             calc(env(safe-area-inset-left) + var(--frame));
+  }
+
+  .stage {
+    height: 100%;
+    background: var(--white);
+    border-radius: var(--stage-radius);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- 고정 상단 ---------- */
+  .head { flex: none; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 0;
+  }
+
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); }
+
+  .reset-btn {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .reset-btn:active { color: var(--danger); border-color: var(--danger); background: #FDF3F2; }
+  .reset-btn[disabled] { opacity: .4; }
+
+  .totals {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: center;
+    padding: 18px 4px 20px;
+  }
+  .divider { width: 1px; height: 46px; background: var(--line); }
+  .total { text-align: center; padding: 0 8px; }
+  .total .label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .total .value { font-size: 37px; font-weight: 700; line-height: 1; }
+  .total .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  #totalKcal { color: var(--kcal); }
+  #totalProtein { color: var(--protein); }
+
+  .pop { animation: pop .3s ease; }
+  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
+  /* 총합과 목록을 나누는 검정 선 */
+  .rule { height: 2px; background: var(--ink); }
+
+  /* ---------- 스크롤되는 목록 ---------- */
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 0 14px calc(var(--fab) + 32px);
+  }
+
+  .count {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 16px 2px 9px;
+  }
+
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  li {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px 8px 11px 15px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    animation: slide .22s ease;
+  }
+  @keyframes slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  .food {
+    grid-column: 1;
+    font-size: 15.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vals { grid-column: 2; display: flex; align-items: baseline; gap: 12px; }
+  .v { font-size: 14.5px; font-weight: 700; }
+  .v small { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .v-kcal { color: var(--kcal); }
+  .v-protein { color: var(--protein); }
+
+  .del {
+    grid-column: 3;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    color: #B6BBC4;
+    border-radius: 10px;
+  }
+  .del:active { background: #FDF3F2; color: var(--danger); }
+
+  .share {
+    grid-column: 1 / -1;
+    height: 2px;
+    border-radius: 2px;
+    background: #F0F1F4;
+    margin: 3px 8px 0 0;
+    overflow: hidden;
+  }
+  .share i {
+    display: block;
+    height: 100%;
+    background: var(--kcal);
+    opacity: .5;
+    border-radius: 2px;
+    transition: width .3s ease;
+  }
+
+  .empty { text-align: center; padding: 52px 24px; color: var(--muted); }
+  .empty .mark { font-size: 28px; font-weight: 300; color: #CFD4DC; margin-bottom: 12px; }
+  .empty p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+
+  /* ---------- + 버튼 ---------- */
+  .fab {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: var(--fab);
+    height: var(--fab);
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 31px;
+    font-weight: 300;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 5px 16px rgba(16,18,22,.3);
+    z-index: 10;
+    transition: transform .12s;
+  }
+  .fab:active { transform: scale(.92); }
+
+  /* ---------- 시트 / 다이얼로그 ---------- */
+  .scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(16,18,22,.5);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+
+  /* 시트도 액자 안쪽에 맞춰 들어온다 */
+  .sheet {
+    position: fixed;
+    left: calc(env(safe-area-inset-left) + var(--frame));
+    right: calc(env(safe-area-inset-right) + var(--frame));
+    bottom: calc(env(safe-area-inset-bottom) + var(--frame));
+    z-index: 50;
+    background: var(--white);
+    border-radius: var(--stage-radius);
+    padding: 10px 16px 18px;
+    transform: translateY(calc(100% + var(--frame) + env(safe-area-inset-bottom)));
+    transition: transform .26s cubic-bezier(.32,.72,0,1);
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+  .sheet.on { transform: none; }
+
+  .grip { width: 38px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 4px auto 16px; }
+  .sheet h2 { margin: 0 0 16px; font-size: 16.5px; font-weight: 700; }
+
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--field);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 14px 15px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color .15s, background .15s;
+  }
+  .field input::placeholder { color: #A2A8B3; font-weight: 500; }
+  .field input:focus { outline: none; background: var(--white); border-color: var(--line-strong); }
+  .field.bad input { border-color: var(--danger); background: #FDF3F2; }
+  #kcal, #protein { font-variant-numeric: tabular-nums; }
+
+  .err { min-height: 18px; font-size: 12.5px; color: var(--danger); margin: -3px 0 10px 2px; }
+
+  .actions { display: flex; gap: 10px; }
+  .actions button {
+    flex: 1;
+    padding: 15px;
+    border-radius: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform .1s;
+  }
+  .actions button:active { transform: scale(.97); }
+  .ghost { background: var(--field); color: var(--ink); }
+  .solid { background: var(--ink); color: #fff; }
+  .solid.warn { background: var(--danger); color: #fff; }
+
+  .dialog {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 50;
+    width: min(330px, calc(100vw - 56px));
+    transform: translate(-50%, -46%) scale(.96);
+    background: var(--white);
+    border-radius: 18px;
+    padding: 24px 20px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+  }
+  .dialog.on { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+  .dialog h2 { margin: 0 0 8px; font-size: 16.5px; font-weight: 700; }
+  .dialog p { margin: 0 0 20px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--fab) + 26px);
+    transform: translate(-50%, 8px);
+    z-index: 20;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 17px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: 80%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="stage">
+
+    <div class="head">
+      <div class="topbar">
+        <span class="brand">오늘의 기록</span>
+        <button class="reset-btn" id="resetBtn" disabled>초기화</button>
+      </div>
+      <div class="totals">
+        <div class="total">
+          <span class="label">총 칼로리</span>
+          <span class="num value" id="totalKcal">0</span><span class="unit">kcal</span>
+        </div>
+        <div class="divider"></div>
+        <div class="total">
+          <span class="label">총 단백질</span>
+          <span class="num value" id="totalProtein">0</span><span class="unit">g</span>
+        </div>
+      </div>
+      <div class="rule"></div>
+    </div>
+
+    <div class="scroll">
+      <p class="count" id="count"></p>
+      <ul id="list"></ul>
+      <div class="empty" id="empty">
+        <div class="mark">＋</div>
+        <p>아직 기록이 없어요.<br>오른쪽 아래 + 를 눌러 추가하세요.</p>
+      </div>
+    </div>
+
+    <button class="fab" id="fab" aria-label="음식 추가">＋</button>
+    <div class="toast" id="toast"></div>
+
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grip"></div>
+  <h2 id="sheetTitle">음식 추가</h2>
+
+  <div class="field" id="f-name">
+    <label for="name">음식 이름</label>
+    <input id="name" type="text" placeholder="닭가슴살" autocomplete="off" enterkeyhint="next" maxlength="40">
+  </div>
+
+  <div class="field" id="f-kcal">
+    <label for="kcal">칼로리 (kcal)</label>
+    <input id="kcal" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="330" enterkeyhint="next">
+  </div>
+
+  <div class="field" id="f-protein">
+    <label for="protein">단백질 (g)</label>
+    <input id="protein" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="62" enterkeyhint="done">
+  </div>
+
+  <p class="err" id="err"></p>
+
+  <div class="actions">
+    <button class="ghost" id="cancelBtn">취소</button>
+    <button class="solid" id="saveBtn">추가</button>
+  </div>
+</section>
+
+<div class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle">정말 초기화할까요?</h2>
+  <p>기록한 음식과 총합이 모두 지워집니다. 되돌릴 수 없어요.</p>
+  <div class="actions">
+    <button class="ghost" id="dlgCancel">취소</button>
+    <button class="solid warn" id="dlgOk">초기화</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'kcal_items_v1';
+
+  /* 실제 폰에서는 localStorage, 미리보기 환경에서는 window.storage */
+  var useHost = typeof window.storage === 'object' && window.storage !== null &&
+                typeof window.storage.get === 'function';
+
+  var store = {
+    load: function () {
+      if (useHost) {
+        return window.storage.get(KEY)
+          .then(function (r) { return r && r.value ? JSON.parse(r.value) : []; })
+          .catch(function () { return []; });
+      }
+      return new Promise(function (res) {
+        try {
+          var raw = localStorage.getItem(KEY);
+          res(raw ? JSON.parse(raw) : []);
+        } catch (e) { res([]); }
+      });
+    },
+    save: function (data) {
+      var text = JSON.stringify(data);
+      if (useHost) return window.storage.set(KEY, text).catch(function () { return null; });
+      return new Promise(function (res) {
+        try { localStorage.setItem(KEY, text); res(true); }
+        catch (e) { toast('저장 공간이 가득 찼어요'); res(false); }
+      });
+    }
+  };
+
+  var items = [];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var list = $('list'), empty = $('empty'), count = $('count');
+  var tKcal = $('totalKcal'), tProtein = $('totalProtein');
+  var sheet = $('sheet'), scrim = $('scrim'), dialog = $('dialog');
+  var nameEl = $('name'), kcalEl = $('kcal'), proteinEl = $('protein'), errEl = $('err');
+  var resetBtn = $('resetBtn'), toastEl = $('toast'), toastTimer;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 1900);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function render(bump) {
+    var sumK = 0, sumP = 0, i;
+    for (i = 0; i < items.length; i++) { sumK += items[i].kcal; sumP += items[i].protein; }
+
+    tKcal.textContent = sumK.toLocaleString('ko-KR');
+    tProtein.textContent = sumP.toLocaleString('ko-KR');
+
+    if (bump) {
+      [tKcal, tProtein].forEach(function (el) {
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+      });
+    }
+
+    resetBtn.disabled = items.length === 0;
+    empty.style.display = items.length ? 'none' : 'block';
+    count.textContent = items.length ? items.length + '개 항목' : '';
+
+    var html = '';
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var share = sumK > 0 ? Math.round(it.kcal / sumK * 100) : 0;
+      html +=
+        '<li>' +
+          '<span class="food">' + esc(it.name) + '</span>' +
+          '<span class="vals">' +
+            '<span class="num v v-kcal">' + it.kcal.toLocaleString('ko-KR') + '<small>kcal</small></span>' +
+            '<span class="num v v-protein">' + it.protein.toLocaleString('ko-KR') + '<small>g</small></span>' +
+          '</span>' +
+          '<button class="del" data-id="' + it.id + '" aria-label="' + esc(it.name) + ' 삭제">' +
+            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+          '</button>' +
+          '<span class="share"><i style="width:' + share + '%"></i></span>' +
+        '</li>';
+    }
+    list.innerHTML = html;
+  }
+
+  function persist() { store.save(items); }
+
+  function openSheet() {
+    errEl.textContent = '';
+    ['f-name', 'f-kcal', 'f-protein'].forEach(function (id) { $(id).classList.remove('bad'); });
+    nameEl.value = ''; kcalEl.value = ''; proteinEl.value = '';
+    scrim.classList.add('on');
+    sheet.classList.add('on');
+    nameEl.focus({ preventScroll: true });   // 탭 제스처 안에서 포커스를 줘야 키보드가 올라온다
+  }
+
+  function closeSheet() {
+    sheet.classList.remove('on');
+    scrim.classList.remove('on');
+    document.activeElement && document.activeElement.blur();
+  }
+
+  function intOf(v) {
+    var t = String(v).trim();
+    if (!/^\d+$/.test(t)) return null;
+    var n = parseInt(t, 10);
+    return isFinite(n) ? n : null;
+  }
+
+  function save() {
+    var name = nameEl.value.trim();
+    var k = intOf(kcalEl.value);
+    var p = intOf(proteinEl.value);
+
+    ['f-name', 'f-kcal', 'f-protein'].forEach(function (id) { $(id).classList.remove('bad'); });
+
+    if (!name) {
+      $('f-name').classList.add('bad');
+      errEl.textContent = '음식 이름을 적어주세요.';
+      nameEl.focus();
+      return;
+    }
+    if (k === null) {
+      $('f-kcal').classList.add('bad');
+      errEl.textContent = '칼로리를 0 이상의 정수로 적어주세요.';
+      kcalEl.focus();
+      return;
+    }
+    if (p === null) {
+      $('f-protein').classList.add('bad');
+      errEl.textContent = '단백질을 0 이상의 정수로 적어주세요.';
+      proteinEl.focus();
+      return;
+    }
+
+    items.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name: name, kcal: k, protein: p
+    });
+    persist();
+    render(true);
+    closeSheet();
+    toast(name + ' 추가됨');
+  }
+
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id'), idx = -1, i;
+    for (i = 0; i < items.length; i++) { if (items[i].id === id) { idx = i; break; } }
+    if (idx < 0) return;
+    var removed = items.splice(idx, 1)[0];
+    persist();
+    render(true);
+    toast(removed.name + ' 삭제됨');
+  });
+
+  function openDialog() {
+    if (!items.length) return;
+    scrim.classList.add('on');
+    dialog.classList.add('on');
+  }
+  function closeDialog() {
+    dialog.classList.remove('on');
+    scrim.classList.remove('on');
+  }
+
+  $('fab').addEventListener('click', openSheet);
+  $('cancelBtn').addEventListener('click', closeSheet);
+  $('saveBtn').addEventListener('click', save);
+  resetBtn.addEventListener('click', openDialog);
+  $('dlgCancel').addEventListener('click', closeDialog);
+  $('dlgOk').addEventListener('click', function () {
+    items = [];
+    persist();
+    render(true);
+    closeDialog();
+    toast('초기화했어요');
+  });
+
+  scrim.addEventListener('click', function () {
+    if (dialog.classList.contains('on')) closeDialog();
+    else closeSheet();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (dialog.classList.contains('on')) closeDialog();
+    else if (sheet.classList.contains('on')) closeSheet();
+  });
+
+  [kcalEl, proteinEl].forEach(function (el) {
+    el.addEventListener('input', function () {
+      var clean = el.value.replace(/[^\d]/g, '');
+      if (clean !== el.value) el.value = clean;
+    });
+  });
+  nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kcalEl.focus(); } });
+  kcalEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); proteinEl.focus(); } });
+  proteinEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+
+  store.load().then(function (data) {
+    items = Array.isArray(data) ? data.filter(function (d) {
+      return d && typeof d.name === 'string' && typeof d.kcal === 'number' && typeof d.protein === 'number';
+    }) : [];
+    render(false);
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
