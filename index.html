@@ -20,9 +20,7 @@
     --protein: #2743C9;
     --danger: #C8302B;
 
-    --frame: 8px;
-    --frame-top: 15px;
-    --stage-radius: 15px;
+    --band: 15px;      /* 상단 검정 띠 두께 */
     --fab: 58px;
   }
 
@@ -30,7 +28,7 @@
 
   html, body {
     margin: 0; padding: 0; height: 100%;
-    background: var(--ink);
+    background: var(--white);
     color: var(--ink);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
                  'Noto Sans KR', 'Malgun Gothic', Roboto, sans-serif;
@@ -46,16 +44,13 @@
   /* ---------- 검정 액자 ---------- */
   .frame {
     height: 100dvh;
-    padding: calc(env(safe-area-inset-top) + var(--frame-top))
-             calc(env(safe-area-inset-right) + var(--frame))
-             calc(env(safe-area-inset-bottom) + var(--frame))
-             calc(env(safe-area-inset-left) + var(--frame));
+    background: var(--ink);
+    padding-top: calc(env(safe-area-inset-top) + var(--band));
   }
 
   .stage {
     height: 100%;
     background: var(--white);
-    border-radius: var(--stage-radius);
     position: relative;
     overflow: hidden;
     display: flex;
@@ -124,7 +119,7 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding: 0 14px calc(var(--fab) + 32px);
+    padding: 0 14px calc(var(--fab) + 32px + env(safe-area-inset-bottom));
   }
 
   .count {
@@ -178,7 +173,8 @@
 
   /* ---------- + 버튼 ---------- */
   .fab {
-    position: absolute; right: 14px; bottom: 14px;
+    position: absolute; right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
     width: var(--fab); height: var(--fab); border-radius: 50%;
     background: var(--ink); color: #fff;
     font-size: 31px; font-weight: 300; line-height: 1;
@@ -212,7 +208,7 @@
 
   .panel-scroll {
     flex: 1; overflow-y: auto; overscroll-behavior: contain;
-    padding: 12px 14px 24px;
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
   }
 
   .rec {
@@ -274,16 +270,15 @@
 
   .sheet {
     position: fixed;
-    left: calc(env(safe-area-inset-left) + var(--frame));
-    right: calc(env(safe-area-inset-right) + var(--frame));
-    bottom: calc(env(safe-area-inset-bottom) + var(--frame));
+    left: 0; right: 0; bottom: 0;
     z-index: 50;
     background: var(--white);
-    border-radius: var(--stage-radius);
-    padding: 10px 16px 18px;
-    transform: translateY(calc(100% + var(--frame) + env(safe-area-inset-bottom)));
+    border-radius: 20px 20px 0 0;
+    padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+    transform: translateY(101%);
     transition: transform .26s cubic-bezier(.32,.72,0,1);
     max-height: 88dvh; overflow-y: auto;
+    box-shadow: 0 -8px 30px rgba(16,18,22,.14);
   }
   .sheet.on { transform: none; }
 
@@ -341,7 +336,8 @@
   .dialog p { margin: 0 0 20px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
 
   .toast {
-    position: absolute; left: 50%; bottom: calc(var(--fab) + 26px);
+    position: absolute; left: 50%;
+    bottom: calc(var(--fab) + 26px + env(safe-area-inset-bottom));
     transform: translate(-50%, 8px);
     z-index: 60;
     background: var(--ink); color: #fff;
