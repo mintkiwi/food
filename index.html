@@ -20,7 +20,7 @@
     --protein: #2743C9;
     --danger: #C8302B;
 
-    --band: 15px;      /* 상단 검정 띠 두께 */
+    --band: 8px;
     --fab: 58px;
   }
 
@@ -41,7 +41,6 @@
 
   .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; letter-spacing: -0.02em; }
 
-  /* ---------- 검정 액자 ---------- */
   .frame {
     height: 100dvh;
     background: var(--ink);
@@ -57,50 +56,36 @@
     flex-direction: column;
   }
 
-  /* ---------- 고정 상단 ---------- */
+  /* ---------- 상단 ---------- */
   .head { flex: none; }
 
   .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 12px 14px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; padding: 12px 12px 0;
   }
-  .brand { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--muted); }
-  .top-actions { display: flex; gap: 7px; }
+  .brand { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); white-space: nowrap; }
+  .top-actions { display: flex; gap: 5px; }
 
   .pill {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 6px 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
     white-space: nowrap;
     transition: color .15s, border-color .15s, background .15s;
   }
   .pill:active { background: var(--field); }
   .pill[disabled] { opacity: .4; }
+  #keepBtn:not([disabled]) { color: var(--ink); border-color: var(--line-strong); }
   #resetBtn:active { color: var(--danger); border-color: var(--danger); background: #FDF3F2; }
-  .pill .badge {
-    font-variant-numeric: tabular-nums;
-    margin-left: 5px;
-    color: var(--ink);
-    font-weight: 700;
-  }
+  .pill .badge { font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--ink); font-weight: 700; }
 
   .totals {
-    display: grid;
-    grid-template-columns: 1fr 1px 1fr;
-    align-items: center;
-    padding: 18px 4px 20px;
+    display: grid; grid-template-columns: 1fr 1px 1fr;
+    align-items: center; padding: 18px 4px 14px;
   }
   .divider { width: 1px; height: 46px; background: var(--line); }
   .total { text-align: center; padding: 0 8px; }
   .total .label {
-    display: block;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
     color: var(--muted); margin-bottom: 8px;
   }
   .total .value { font-size: 37px; font-weight: 700; line-height: 1; }
@@ -111,13 +96,20 @@
   .pop { animation: pop .3s ease; }
   @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
 
+  .ratio {
+    display: block; width: 100%;
+    padding: 0 14px 16px;
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
+    text-align: center;
+  }
+  .ratio b { color: var(--protein); font-weight: 700; }
+  .ratio .set { text-decoration: underline; text-underline-offset: 3px; }
+
   .rule { height: 2px; background: var(--ink); }
 
   /* ---------- 목록 ---------- */
   .scroll {
-    flex: 1;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     padding: 0 14px calc(var(--fab) + 32px + env(safe-area-inset-bottom));
   }
@@ -130,21 +122,25 @@
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 
   li.row {
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    padding: 13px 8px 11px 15px;
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 10px;
+    border: 1px solid var(--line); border-radius: 13px;
+    padding: 12px 8px 10px 15px;
+    display: grid; grid-template-columns: 1fr auto auto;
+    align-items: center; gap: 10px;
     animation: slide .22s ease;
   }
   @keyframes slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-  .food {
-    grid-column: 1; font-size: 15.5px; font-weight: 600;
+  .food { grid-column: 1; min-width: 0; }
+  .food b {
+    display: block; font-size: 15.5px; font-weight: 600;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .when {
+    display: block; font-size: 11px; font-weight: 500;
+    color: var(--muted); margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
   .vals { grid-column: 2; display: flex; align-items: baseline; gap: 12px; }
   .v { font-size: 14.5px; font-weight: 700; }
   .v small { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-left: 2px; }
@@ -153,14 +149,13 @@
 
   .del {
     grid-column: 3; width: 36px; height: 36px;
-    display: grid; place-items: center;
-    color: #B6BBC4; border-radius: 10px;
+    display: grid; place-items: center; color: #B6BBC4; border-radius: 10px;
   }
   .del:active { background: #FDF3F2; color: var(--danger); }
 
   .share {
     grid-column: 1 / -1; height: 2px; border-radius: 2px;
-    background: #F0F1F4; margin: 3px 8px 0 0; overflow: hidden;
+    background: #F0F1F4; margin: 4px 8px 0 0; overflow: hidden;
   }
   .share i {
     display: block; height: 100%; background: var(--kcal);
@@ -171,7 +166,6 @@
   .empty .mark { font-size: 28px; font-weight: 300; color: #CFD4DC; margin-bottom: 12px; }
   .empty p { margin: 0; font-size: 13.5px; line-height: 1.7; }
 
-  /* ---------- + 버튼 ---------- */
   .fab {
     position: absolute; right: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom));
@@ -199,85 +193,77 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 12px 14px 14px;
   }
-  .panel-bar h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+  .panel-bar h2 { margin: 0; font-size: 15px; font-weight: 700; }
   .close {
     width: 34px; height: 34px; border-radius: 10px;
     display: grid; place-items: center; color: var(--muted);
   }
   .close:active { background: var(--field); }
 
-  .panel-scroll {
-    flex: 1; overflow-y: auto; overscroll-behavior: contain;
-    padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+  .panel-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 20px; }
+
+  .panel-foot {
+    flex: none; display: flex; gap: 9px;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: var(--white);
+  }
+  .panel-foot button {
+    flex: 1; padding: 13px; border-radius: 12px;
+    background: var(--field); color: var(--ink);
+    font-size: 13.5px; font-weight: 700; transition: transform .1s;
+  }
+  .panel-foot button:active { transform: scale(.97); }
+  .foot-note {
+    flex: none; margin: 0; padding: 0 14px 10px;
+    font-size: 11.5px; line-height: 1.55; color: var(--muted); background: var(--white);
   }
 
-  .rec {
-    border: 1px solid var(--line);
-    border-radius: 13px;
-    margin-bottom: 8px;
-    overflow: hidden;
-  }
+  .rec { border: 1px solid var(--line); border-radius: 13px; margin-bottom: 8px; overflow: hidden; }
   .rec-top {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 8px 12px 14px;
-    width: 100%;
-    text-align: left;
+    display: grid; grid-template-columns: 1fr auto auto;
+    align-items: center; gap: 10px;
+    padding: 12px 8px 12px 14px; width: 100%; text-align: left;
   }
   .rec-top:active { background: #FAFBFC; }
   .rec-name { font-size: 14.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rec-when { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 3px; }
   .rec-sum { display: flex; align-items: baseline; gap: 10px; }
   .rec-sum .v { font-size: 13.5px; }
-  .chev {
-    width: 30px; height: 30px; display: grid; place-items: center;
-    color: #B6BBC4; transition: transform .2s;
-  }
+  .chev { width: 30px; height: 30px; display: grid; place-items: center; color: #B6BBC4; transition: transform .2s; }
   .rec.open .chev { transform: rotate(180deg); }
 
   .rec-body { display: none; padding: 0 14px 12px; }
   .rec.open .rec-body { display: block; }
   .rec-line { height: 1px; background: var(--line); margin-bottom: 10px; }
 
-  .sub {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 6px 0;
-    font-size: 13.5px;
-  }
+  .sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
   .sub + .sub { border-top: 1px dashed #EDEFF2; }
-  .sub-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub-when { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .sub-vals { display: flex; gap: 10px; flex: none; }
   .sub-vals span { font-size: 12.5px; font-weight: 700; }
 
-  .rec-del {
-    margin-top: 12px; width: 100%;
-    padding: 10px; border-radius: 10px;
-    background: var(--field); color: var(--danger);
-    font-size: 12.5px; font-weight: 700;
-  }
+  .rec-acts { display: flex; gap: 8px; margin-top: 12px; }
+  .rec-acts button { flex: 1; padding: 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+  .rec-load { background: var(--field); color: var(--ink); }
+  .rec-load:active { background: #EBEDF0; }
+  .rec-del { background: var(--field); color: var(--danger); }
   .rec-del:active { background: #FDF3F2; }
 
   /* ---------- 시트 / 다이얼로그 ---------- */
   .scrim {
-    position: fixed; inset: 0;
-    background: rgba(16,18,22,.5);
-    z-index: 40; opacity: 0; pointer-events: none;
-    transition: opacity .2s;
+    position: fixed; inset: 0; background: rgba(16,18,22,.5);
+    z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .scrim.on { opacity: 1; pointer-events: auto; }
 
   .sheet {
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    z-index: 50;
-    background: var(--white);
-    border-radius: 20px 20px 0 0;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: var(--white); border-radius: 20px 20px 0 0;
     padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
     transform: translateY(101%);
     transition: transform .26s cubic-bezier(.32,.72,0,1);
-    max-height: 88dvh; overflow-y: auto;
+    max-height: 90dvh; overflow-y: auto;
     box-shadow: 0 -8px 30px rgba(16,18,22,.14);
   }
   .sheet.on { transform: none; }
@@ -285,51 +271,52 @@
   .grip { width: 38px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 4px auto 16px; }
   .sheet h2 { margin: 0 0 16px; font-size: 16.5px; font-weight: 700; }
 
-  .field { margin-bottom: 13px; }
+  .field { margin-bottom: 12px; }
   .field label {
     display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
     color: var(--muted); margin-bottom: 7px;
   }
   .field input {
-    width: 100%;
-    background: var(--field);
-    border: 1px solid transparent;
-    border-radius: 12px;
-    padding: 14px 15px;
-    font-size: 16px; font-weight: 600;
+    width: 100%; background: var(--field);
+    border: 1px solid transparent; border-radius: 12px;
+    padding: 14px 15px; font-size: 16px; font-weight: 600;
     color: var(--ink); font-family: inherit;
     transition: border-color .15s, background .15s;
   }
   .field input::placeholder { color: #A2A8B3; font-weight: 500; }
   .field input:focus { outline: none; background: var(--white); border-color: var(--line-strong); }
   .field.bad input { border-color: var(--danger); background: #FDF3F2; }
-  #kcal, #protein { font-variant-numeric: tabular-nums; }
+  #kcal, #protein, #weight { font-variant-numeric: tabular-nums; }
 
-  .err { min-height: 18px; font-size: 12.5px; color: var(--danger); margin: -3px 0 10px 2px; }
+  .ops { display: flex; gap: 6px; margin-top: 7px; }
+  .ops button {
+    flex: 1; height: 38px; border-radius: 10px;
+    background: var(--field); color: var(--muted);
+    font-size: 15px; font-weight: 700;
+  }
+  .ops button:active { background: #E9EBEF; color: var(--ink); }
+
+  .preview {
+    min-height: 17px; margin: 6px 0 0 3px;
+    font-size: 12.5px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .err { min-height: 18px; font-size: 12.5px; color: var(--danger); margin: 4px 0 10px 2px; }
 
   .actions { display: flex; gap: 10px; }
-  .actions button, .stack button {
-    padding: 15px; border-radius: 13px;
-    font-size: 15px; font-weight: 700;
-    transition: transform .1s;
-  }
-  .actions button { flex: 1; }
-  .actions button:active, .stack button:active { transform: scale(.97); }
+  .actions button { flex: 1; padding: 15px; border-radius: 13px; font-size: 15px; font-weight: 700; transition: transform .1s; }
+  .actions button:active { transform: scale(.97); }
   .ghost { background: var(--field); color: var(--ink); }
   .solid { background: var(--ink); color: #fff; }
-  .warn { background: #FDF3F2; color: var(--danger); }
   .solid.warn { background: var(--danger); color: #fff; }
-
-  .stack { display: flex; flex-direction: column; gap: 9px; }
 
   .dialog {
     position: fixed; left: 50%; top: 50%; z-index: 50;
     width: min(330px, calc(100vw - 56px));
     transform: translate(-50%, -46%) scale(.96);
-    background: var(--white); border-radius: 18px;
-    padding: 24px 20px 20px;
-    opacity: 0; pointer-events: none;
-    transition: opacity .18s, transform .18s;
+    background: var(--white); border-radius: 18px; padding: 24px 20px 20px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
   }
   .dialog.on { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
   .dialog h2 { margin: 0 0 8px; font-size: 16.5px; font-weight: 700; }
@@ -338,14 +325,11 @@
   .toast {
     position: absolute; left: 50%;
     bottom: calc(var(--fab) + 26px + env(safe-area-inset-bottom));
-    transform: translate(-50%, 8px);
-    z-index: 60;
+    transform: translate(-50%, 8px); z-index: 60;
     background: var(--ink); color: #fff;
-    font-size: 13px; font-weight: 600;
-    padding: 10px 17px; border-radius: 999px;
-    opacity: 0; pointer-events: none;
-    transition: opacity .2s, transform .2s;
-    max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 13px; font-weight: 600; padding: 10px 17px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    max-width: 82%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -364,9 +348,11 @@
         <span class="brand">오늘의 기록</span>
         <div class="top-actions">
           <button class="pill" id="archiveBtn">보관함<span class="badge" id="archiveCount"></span></button>
+          <button class="pill" id="keepBtn" disabled>보관</button>
           <button class="pill" id="resetBtn" disabled>초기화</button>
         </div>
       </div>
+
       <div class="totals">
         <div class="total">
           <span class="label">총 칼로리</span>
@@ -378,6 +364,8 @@
           <span class="num value" id="totalProtein">0</span><span class="unit">g</span>
         </div>
       </div>
+
+      <button class="ratio" id="ratioBtn"></button>
       <div class="rule"></div>
     </div>
 
@@ -392,7 +380,6 @@
 
     <button class="fab" id="fab" aria-label="음식 추가">＋</button>
 
-    <!-- 보관함 -->
     <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
       <div class="panel-head">
         <div class="panel-bar">
@@ -405,12 +392,19 @@
         <div class="rule"></div>
       </div>
       <div class="panel-scroll" id="panelScroll"></div>
+      <p class="foot-note">내보내기로 저장한 파일을 가져오면 기록을 되살릴 수 있습니다.</p>
+      <div class="panel-foot">
+        <button id="exportBtn">내보내기</button>
+        <button id="importBtn">가져오기</button>
+      </div>
     </div>
 
     <div class="toast" id="toast"></div>
 
   </div>
 </div>
+
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
 
 <div class="scrim" id="scrim"></div>
 
@@ -423,13 +417,29 @@
     <label for="name">음식 이름</label>
     <input id="name" type="text" placeholder="닭가슴살" autocomplete="off" enterkeyhint="next" maxlength="40">
   </div>
+
   <div class="field" id="f-kcal">
     <label for="kcal">칼로리 (kcal)</label>
-    <input id="kcal" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="330" enterkeyhint="next">
+    <input id="kcal" type="text" inputmode="numeric" placeholder="330  또는  165+140" enterkeyhint="next">
+    <div class="ops" data-target="kcal">
+      <button type="button" data-op="+">+</button>
+      <button type="button" data-op="-">−</button>
+      <button type="button" data-op="×">×</button>
+      <button type="button" data-op="÷">÷</button>
+    </div>
+    <p class="preview" id="kcalPreview"></p>
   </div>
+
   <div class="field" id="f-protein">
     <label for="protein">단백질 (g)</label>
-    <input id="protein" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="62" enterkeyhint="done">
+    <input id="protein" type="text" inputmode="numeric" placeholder="62  또는  31×2" enterkeyhint="done">
+    <div class="ops" data-target="protein">
+      <button type="button" data-op="+">+</button>
+      <button type="button" data-op="-">−</button>
+      <button type="button" data-op="×">×</button>
+      <button type="button" data-op="÷">÷</button>
+    </div>
+    <p class="preview" id="proteinPreview"></p>
   </div>
 
   <p class="err" id="err"></p>
@@ -451,22 +461,36 @@
   <p class="err" id="saveErr"></p>
   <div class="actions">
     <button class="ghost" id="saveCancel">취소</button>
-    <button class="solid" id="saveConfirm">보관하기</button>
+    <button class="solid" id="saveConfirm">보관하고 비우기</button>
   </div>
 </section>
 
-<!-- 초기화 선택 -->
-<div class="dialog" id="resetDialog" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
-  <h2 id="resetTitle">오늘 기록을 어떻게 할까요?</h2>
-  <p>보관하면 나중에 보관함에서 다시 볼 수 있습니다.</p>
-  <div class="stack">
-    <button class="solid" id="optKeep">보관하고 비우기</button>
-    <button class="warn" id="optWipe">그냥 비우기</button>
-    <button class="ghost" id="optCancel">취소</button>
+<!-- 체중 -->
+<section class="sheet" id="weightSheet" role="dialog" aria-modal="true" aria-labelledby="weightTitle">
+  <div class="grip"></div>
+  <h2 id="weightTitle">체중 설정</h2>
+  <div class="field" id="f-weight">
+    <label for="weight">몸무게 (kg)</label>
+    <input id="weight" type="text" inputmode="decimal" placeholder="70" enterkeyhint="done">
+  </div>
+  <p class="err" id="weightErr"></p>
+  <div class="actions">
+    <button class="ghost" id="weightCancel">취소</button>
+    <button class="solid" id="weightConfirm">저장</button>
+  </div>
+</section>
+
+<!-- 초기화 확인 -->
+<div class="dialog" id="resetDialog" role="alertdialog" aria-modal="true" aria-labelledby="resetTitle">
+  <h2 id="resetTitle">정말 초기화할까요?</h2>
+  <p>기록한 음식과 총합이 모두 지워집니다. 보관은 되지 않으니, 남겨두려면 보관 버튼을 쓰세요.</p>
+  <div class="actions">
+    <button class="ghost" id="resetCancel">취소</button>
+    <button class="solid warn" id="resetOk">초기화</button>
   </div>
 </div>
 
-<!-- 확인 -->
+<!-- 보관 기록 삭제 확인 -->
 <div class="dialog" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
   <h2 id="confirmTitle">확인</h2>
   <p id="confirmText"></p>
@@ -482,22 +506,22 @@
 
   var K_ITEMS = 'kcal_items_v1';
   var K_RECS  = 'kcal_records_v1';
+  var K_WEIGHT = 'kcal_weight_v1';
 
-  /* 실제 폰에서는 localStorage, 미리보기 환경에서는 window.storage */
   var useHost = typeof window.storage === 'object' && window.storage !== null &&
                 typeof window.storage.get === 'function';
 
-  function load(key) {
+  function load(key, fallback) {
     if (useHost) {
       return window.storage.get(key)
-        .then(function (r) { return r && r.value ? JSON.parse(r.value) : []; })
-        .catch(function () { return []; });
+        .then(function (r) { return r && r.value ? JSON.parse(r.value) : fallback; })
+        .catch(function () { return fallback; });
     }
     return new Promise(function (res) {
       try {
         var raw = localStorage.getItem(key);
-        res(raw ? JSON.parse(raw) : []);
-      } catch (e) { res([]); }
+        res(raw ? JSON.parse(raw) : fallback);
+      } catch (e) { res(fallback); }
     });
   }
 
@@ -510,21 +534,20 @@
     });
   }
 
-  var items = [];      // 오늘 기록
-  var records = [];    // 보관함 (최신순)
+  var items = [], records = [], weight = 0;
 
   var $ = function (id) { return document.getElementById(id); };
   var list = $('list'), empty = $('empty'), count = $('count');
-  var tKcal = $('totalKcal'), tProtein = $('totalProtein');
+  var tKcal = $('totalKcal'), tProtein = $('totalProtein'), ratioBtn = $('ratioBtn');
   var scrim = $('scrim');
-  var sheet = $('sheet'), saveSheet = $('saveSheet');
+  var sheet = $('sheet'), saveSheet = $('saveSheet'), weightSheet = $('weightSheet');
   var resetDialog = $('resetDialog'), confirmDialog = $('confirmDialog');
   var panel = $('panel'), panelScroll = $('panelScroll');
   var nameEl = $('name'), kcalEl = $('kcal'), proteinEl = $('protein'), errEl = $('err');
   var recNameEl = $('recName'), saveErr = $('saveErr');
-  var resetBtn = $('resetBtn'), archiveCount = $('archiveCount');
-  var toastEl = $('toast'), toastTimer;
-  var pendingDelete = null;
+  var weightEl = $('weight'), weightErr = $('weightErr');
+  var keepBtn = $('keepBtn'), resetBtn = $('resetBtn'), archiveCount = $('archiveCount');
+  var toastEl = $('toast'), toastTimer, pendingDelete = null;
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -540,27 +563,106 @@
   }
 
   function n(v) { return Number(v).toLocaleString('ko-KR'); }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+
+  function timeLabel(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function whenLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
 
   function todayLabel() {
     var d = new Date();
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
   }
 
-  function whenLabel(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    var hh = d.getHours(), mm = d.getMinutes();
-    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' +
-           (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ---------- 계산식 ---------- */
+  function evalExpr(raw) {
+    var s = String(raw).replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    if (!s || !/^[0-9+\-*/().]+$/.test(s)) return null;
+    var pos = 0;
+
+    function factor() {
+      if (s[pos] === '-') { pos++; var a = factor(); return a === null ? null : -a; }
+      if (s[pos] === '+') { pos++; return factor(); }
+      if (s[pos] === '(') {
+        pos++;
+        var b = expr();
+        if (b === null || s[pos] !== ')') return null;
+        pos++; return b;
+      }
+      var st = pos;
+      while (pos < s.length && /[0-9.]/.test(s[pos])) pos++;
+      if (st === pos) return null;
+      var v = parseFloat(s.slice(st, pos));
+      return isNaN(v) ? null : v;
+    }
+    function term() {
+      var v = factor();
+      if (v === null) return null;
+      while (pos < s.length && (s[pos] === '*' || s[pos] === '/')) {
+        var op = s[pos++], r = factor();
+        if (r === null) return null;
+        if (op === '*') v *= r;
+        else { if (r === 0) return null; v /= r; }
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      if (v === null) return null;
+      while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+        var op = s[pos++], r = term();
+        if (r === null) return null;
+        v = op === '+' ? v + r : v - r;
+      }
+      return v;
+    }
+
+    var val = expr();
+    if (val === null || pos !== s.length || !isFinite(val)) return null;
+    return val;
   }
 
-  /* ---------- 오늘 기록 ---------- */
+  function intOf(raw) {
+    var v = evalExpr(raw);
+    if (v === null || v < 0) return null;
+    return Math.round(v);
+  }
+
+  function updatePreview(el, out) {
+    var raw = el.value.trim();
+    if (!raw || !/[+\-*/×÷()]/.test(raw)) { out.textContent = ''; return; }
+    var v = evalExpr(raw);
+    out.textContent = (v === null) ? '계산할 수 없어요' : '= ' + n(Math.round(v));
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderRatio(sumP) {
+    if (!weight) {
+      ratioBtn.innerHTML = '<span class="set">체중을 설정하면 단백질 배수를 볼 수 있어요</span>';
+      return;
+    }
+    var r = sumP / weight;
+    ratioBtn.innerHTML = '체중 ' + weight + 'kg · 몸무게의 <b>' + r.toFixed(2) + '배</b>';
+  }
+
   function render(bump) {
     var sumK = 0, sumP = 0, i;
     for (i = 0; i < items.length; i++) { sumK += items[i].kcal; sumP += items[i].protein; }
 
     tKcal.textContent = n(sumK);
     tProtein.textContent = n(sumP);
+    renderRatio(sumP);
 
     if (bump) {
       [tKcal, tProtein].forEach(function (el) {
@@ -568,6 +670,7 @@
       });
     }
 
+    keepBtn.disabled = items.length === 0;
     resetBtn.disabled = items.length === 0;
     empty.style.display = items.length ? 'none' : 'block';
     count.textContent = items.length ? items.length + '개 항목' : '';
@@ -576,9 +679,12 @@
     for (i = 0; i < items.length; i++) {
       var it = items[i];
       var share = sumK > 0 ? Math.round(it.kcal / sumK * 100) : 0;
+      var t = timeLabel(it.addedAt);
       html +=
         '<li class="row">' +
-          '<span class="food">' + esc(it.name) + '</span>' +
+          '<span class="food"><b>' + esc(it.name) + '</b>' +
+            (t ? '<span class="when">' + t + '</span>' : '') +
+          '</span>' +
           '<span class="vals">' +
             '<span class="num v v-kcal">' + n(it.kcal) + '<small>kcal</small></span>' +
             '<span class="num v v-protein">' + n(it.protein) + '<small>g</small></span>' +
@@ -593,26 +699,27 @@
     list.innerHTML = html;
   }
 
-  /* ---------- 보관함 ---------- */
   function renderArchive() {
     archiveCount.textContent = records.length ? records.length : '';
 
     if (!records.length) {
       panelScroll.innerHTML =
         '<div class="empty"><div class="mark">□</div>' +
-        '<p>보관된 기록이 없어요.<br>초기화할 때 보관하기를 고르면 여기에 쌓입니다.</p></div>';
+        '<p>보관된 기록이 없어요.<br>보관 버튼을 누르면 여기에 쌓입니다.</p></div>';
       return;
     }
 
     var html = '', i, j;
     for (i = 0; i < records.length; i++) {
-      var r = records[i];
-      var sub = '';
+      var r = records[i], sub = '';
       for (j = 0; j < r.items.length; j++) {
-        var s = r.items[j];
+        var s = r.items[j], st = timeLabel(s.addedAt);
         sub +=
           '<div class="sub">' +
-            '<span class="sub-name">' + esc(s.name) + '</span>' +
+            '<span style="min-width:0">' +
+              '<span class="sub-name">' + esc(s.name) + '</span>' +
+              (st ? '<span class="sub-when">' + st + '</span>' : '') +
+            '</span>' +
             '<span class="sub-vals">' +
               '<span class="num v-kcal">' + n(s.kcal) + 'kcal</span>' +
               '<span class="num v-protein">' + n(s.protein) + 'g</span>' +
@@ -622,7 +729,7 @@
       html +=
         '<div class="rec" data-id="' + r.id + '">' +
           '<button class="rec-top" data-act="toggle" aria-expanded="false">' +
-            '<span>' +
+            '<span style="min-width:0">' +
               '<span class="rec-name">' + esc(r.name) + '</span>' +
               '<span class="rec-when">' + whenLabel(r.savedAt) + ' · ' + r.items.length + '개</span>' +
             '</span>' +
@@ -637,51 +744,33 @@
           '</button>' +
           '<div class="rec-body">' +
             '<div class="rec-line"></div>' + sub +
-            '<button class="rec-del" data-act="del">이 기록 삭제</button>' +
+            '<div class="rec-acts">' +
+              '<button class="rec-load" data-act="load">오늘 목록으로 불러오기</button>' +
+              '<button class="rec-del" data-act="del">삭제</button>' +
+            '</div>' +
           '</div>' +
         '</div>';
     }
     panelScroll.innerHTML = html;
   }
 
-  panelScroll.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-act]');
-    if (!btn) return;
-    var card = btn.closest('.rec');
-    if (!card) return;
-
-    if (btn.getAttribute('data-act') === 'toggle') {
-      var open = card.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      return;
-    }
-
-    var id = card.getAttribute('data-id'), rec = null, i;
-    for (i = 0; i < records.length; i++) { if (records[i].id === id) { rec = records[i]; break; } }
-    if (!rec) return;
-    pendingDelete = id;
-    $('confirmTitle').textContent = '이 기록을 지울까요?';
-    $('confirmText').textContent = '"' + rec.name + '" 기록이 보관함에서 사라집니다. 되돌릴 수 없어요.';
-    scrim.classList.add('on');
-    confirmDialog.classList.add('on');
-  });
-
   /* ---------- 시트 ---------- */
   function openSheet() {
     errEl.textContent = '';
     ['f-name', 'f-kcal', 'f-protein'].forEach(function (id) { $(id).classList.remove('bad'); });
     nameEl.value = ''; kcalEl.value = ''; proteinEl.value = '';
+    $('kcalPreview').textContent = ''; $('proteinPreview').textContent = '';
     scrim.classList.add('on');
     sheet.classList.add('on');
     nameEl.focus({ preventScroll: true });
   }
   function closeSheet() {
-    sheet.classList.remove('on');
-    scrim.classList.remove('on');
+    sheet.classList.remove('on'); scrim.classList.remove('on');
     document.activeElement && document.activeElement.blur();
   }
 
   function openSaveSheet() {
+    if (!items.length) return;
     saveErr.textContent = '';
     $('f-label').classList.remove('bad');
     recNameEl.value = todayLabel();
@@ -691,29 +780,34 @@
     setTimeout(function () { try { recNameEl.select(); } catch (e) {} }, 0);
   }
   function closeSaveSheet() {
-    saveSheet.classList.remove('on');
-    scrim.classList.remove('on');
+    saveSheet.classList.remove('on'); scrim.classList.remove('on');
     document.activeElement && document.activeElement.blur();
   }
 
-  function closeAllDialogs() {
+  function openWeightSheet() {
+    weightErr.textContent = '';
+    $('f-weight').classList.remove('bad');
+    weightEl.value = weight ? String(weight) : '';
+    weightSheet.classList.add('on');
+    scrim.classList.add('on');
+    weightEl.focus({ preventScroll: true });
+  }
+  function closeWeightSheet() {
+    weightSheet.classList.remove('on'); scrim.classList.remove('on');
+    document.activeElement && document.activeElement.blur();
+  }
+
+  function closeDialogs() {
     resetDialog.classList.remove('on');
     confirmDialog.classList.remove('on');
     scrim.classList.remove('on');
     pendingDelete = null;
   }
 
-  function intOf(v) {
-    var t = String(v).trim();
-    if (!/^\d+$/.test(t)) return null;
-    var x = parseInt(t, 10);
-    return isFinite(x) ? x : null;
-  }
-
+  /* ---------- 동작 ---------- */
   function addFood() {
     var name = nameEl.value.trim();
-    var k = intOf(kcalEl.value);
-    var p = intOf(proteinEl.value);
+    var k = intOf(kcalEl.value), p = intOf(proteinEl.value);
 
     ['f-name', 'f-kcal', 'f-protein'].forEach(function (id) { $(id).classList.remove('bad'); });
 
@@ -721,16 +815,13 @@
       $('f-name').classList.add('bad'); errEl.textContent = '음식 이름을 적어주세요.'; nameEl.focus(); return;
     }
     if (k === null) {
-      $('f-kcal').classList.add('bad'); errEl.textContent = '칼로리를 0 이상의 정수로 적어주세요.'; kcalEl.focus(); return;
+      $('f-kcal').classList.add('bad'); errEl.textContent = '칼로리를 숫자나 계산식으로 적어주세요.'; kcalEl.focus(); return;
     }
     if (p === null) {
-      $('f-protein').classList.add('bad'); errEl.textContent = '단백질을 0 이상의 정수로 적어주세요.'; proteinEl.focus(); return;
+      $('f-protein').classList.add('bad'); errEl.textContent = '단백질을 숫자나 계산식으로 적어주세요.'; proteinEl.focus(); return;
     }
 
-    items.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name: name, kcal: k, protein: p
-    });
+    items.push({ id: newId(), name: name, kcal: k, protein: p, addedAt: new Date().toISOString() });
     store(K_ITEMS, items);
     render(true);
     closeSheet();
@@ -750,12 +841,8 @@
     for (i = 0; i < items.length; i++) { sumK += items[i].kcal; sumP += items[i].protein; }
 
     records.unshift({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name: label,
-      savedAt: new Date().toISOString(),
-      items: items.slice(),
-      kcal: sumK,
-      protein: sumP
+      id: newId(), name: label, savedAt: new Date().toISOString(),
+      items: items.slice(), kcal: sumK, protein: sumP
     });
 
     items = [];
@@ -764,7 +851,22 @@
     render(true);
     renderArchive();
     closeSaveSheet();
-    toast('보관함에 저장했어요');
+    toast('보관하고 비웠어요');
+  }
+
+  function saveWeight() {
+    var v = evalExpr(weightEl.value);
+    if (v === null || v <= 0 || v > 500) {
+      $('f-weight').classList.add('bad');
+      weightErr.textContent = '몸무게를 kg 단위로 적어주세요.';
+      weightEl.focus();
+      return;
+    }
+    weight = Math.round(v * 10) / 10;
+    store(K_WEIGHT, weight);
+    render(false);
+    closeWeightSheet();
+    toast('체중을 ' + weight + 'kg으로 저장했어요');
   }
 
   /* ---------- 이벤트 ---------- */
@@ -780,85 +882,220 @@
     toast(removed.name + ' 삭제됨');
   });
 
+  panelScroll.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.rec');
+    if (!card) return;
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'toggle') {
+      var open = card.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+
+    var id = card.getAttribute('data-id'), rec = null, i;
+    for (i = 0; i < records.length; i++) { if (records[i].id === id) { rec = records[i]; break; } }
+    if (!rec) return;
+
+    if (act === 'load') {
+      var now = new Date().toISOString();
+      for (i = 0; i < rec.items.length; i++) {
+        var s = rec.items[i];
+        items.push({ id: newId(), name: s.name, kcal: s.kcal, protein: s.protein, addedAt: now });
+      }
+      store(K_ITEMS, items);
+      render(true);
+      panel.classList.remove('on');
+      toast(rec.items.length + '개 항목을 불러왔어요');
+      return;
+    }
+
+    pendingDelete = id;
+    $('confirmTitle').textContent = '이 기록을 지울까요?';
+    $('confirmText').textContent = '"' + rec.name + '" 기록이 보관함에서 사라집니다. 되돌릴 수 없어요.';
+    scrim.classList.add('on');
+    confirmDialog.classList.add('on');
+  });
+
   $('fab').addEventListener('click', openSheet);
   $('cancelBtn').addEventListener('click', closeSheet);
   $('saveBtn').addEventListener('click', addFood);
 
-  $('archiveBtn').addEventListener('click', function () {
-    renderArchive();
-    panel.classList.add('on');
-  });
+  $('archiveBtn').addEventListener('click', function () { renderArchive(); panel.classList.add('on'); });
   $('panelClose').addEventListener('click', function () { panel.classList.remove('on'); });
+
+  keepBtn.addEventListener('click', openSaveSheet);
+  $('saveCancel').addEventListener('click', closeSaveSheet);
+  $('saveConfirm').addEventListener('click', archiveNow);
+  recNameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); archiveNow(); } });
+
+  ratioBtn.addEventListener('click', openWeightSheet);
+  $('weightCancel').addEventListener('click', closeWeightSheet);
+  $('weightConfirm').addEventListener('click', saveWeight);
+  weightEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveWeight(); } });
 
   resetBtn.addEventListener('click', function () {
     if (!items.length) return;
     scrim.classList.add('on');
     resetDialog.classList.add('on');
   });
-
-  $('optKeep').addEventListener('click', function () {
-    resetDialog.classList.remove('on');
-    openSaveSheet();
-  });
-  $('optWipe').addEventListener('click', function () {
+  $('resetCancel').addEventListener('click', closeDialogs);
+  $('resetOk').addEventListener('click', function () {
     items = [];
     store(K_ITEMS, items);
     render(true);
-    closeAllDialogs();
-    toast('비웠어요');
-  });
-  $('optCancel').addEventListener('click', closeAllDialogs);
-
-  $('saveCancel').addEventListener('click', closeSaveSheet);
-  $('saveConfirm').addEventListener('click', archiveNow);
-  recNameEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); archiveNow(); }
+    closeDialogs();
+    toast('초기화했어요');
   });
 
-  $('confirmCancel').addEventListener('click', closeAllDialogs);
+  $('confirmCancel').addEventListener('click', closeDialogs);
   $('confirmOk').addEventListener('click', function () {
-    if (!pendingDelete) { closeAllDialogs(); return; }
+    if (!pendingDelete) { closeDialogs(); return; }
     var idx = -1, i;
     for (i = 0; i < records.length; i++) { if (records[i].id === pendingDelete) { idx = i; break; } }
     if (idx >= 0) records.splice(idx, 1);
     store(K_RECS, records);
     renderArchive();
-    closeAllDialogs();
+    closeDialogs();
     toast('기록을 지웠어요');
   });
 
+  /* 내보내기 / 가져오기 */
+  $('exportBtn').addEventListener('click', function () {
+    if (!records.length && !items.length) { toast('내보낼 기록이 없어요'); return; }
+    try {
+      var payload = {
+        app: 'kcal-record', version: 2, exportedAt: new Date().toISOString(),
+        weight: weight, records: records, items: items
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var d = new Date(), a = document.createElement('a');
+      a.href = url;
+      a.download = 'kcal-backup-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.parentNode && a.parentNode.removeChild(a); }, 1000);
+      toast('파일로 저장했어요');
+    } catch (e) { toast('내보내기에 실패했어요'); }
+  });
+
+  $('importBtn').addEventListener('click', function () { $('fileInput').click(); });
+
+  $('fileInput').addEventListener('change', function () {
+    var file = this.files && this.files[0], input = this;
+    if (!file) return;
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      var incoming;
+      try {
+        var data = JSON.parse(String(reader.result));
+        incoming = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : null);
+        if (data && typeof data.weight === 'number' && data.weight > 0 && !weight) {
+          weight = data.weight;
+          store(K_WEIGHT, weight);
+        }
+      } catch (e) { incoming = null; }
+
+      if (!incoming) { toast('읽을 수 없는 파일이에요'); input.value = ''; return; }
+
+      var have = {}, i;
+      for (i = 0; i < records.length; i++) have[records[i].id] = true;
+
+      var added = 0;
+      for (i = 0; i < incoming.length; i++) {
+        var r = incoming[i];
+        if (!r || typeof r.name !== 'string' || !Array.isArray(r.items)) continue;
+        if (!r.id) r.id = newId() + i;
+        if (have[r.id]) continue;
+
+        if (typeof r.kcal !== 'number' || typeof r.protein !== 'number') {
+          var k = 0, p = 0, j;
+          for (j = 0; j < r.items.length; j++) {
+            k += Number(r.items[j].kcal) || 0;
+            p += Number(r.items[j].protein) || 0;
+          }
+          r.kcal = k; r.protein = p;
+        }
+        if (!r.savedAt) r.savedAt = new Date().toISOString();
+
+        have[r.id] = true;
+        records.push(r);
+        added++;
+      }
+
+      records.sort(function (a, b) {
+        return new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime();
+      });
+
+      store(K_RECS, records);
+      renderArchive();
+      render(false);
+      toast(added ? added + '개 기록을 가져왔어요' : '새로 가져올 기록이 없어요');
+      input.value = '';
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요'); input.value = ''; };
+    reader.readAsText(file);
+  });
+
+  /* 계산 기호 버튼 */
+  document.querySelectorAll('.ops').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-op]');
+      if (!b) return;
+      var el = $(row.getAttribute('data-target'));
+      var op = b.getAttribute('data-op');
+      var s = el.selectionStart, t = el.selectionEnd;
+      if (typeof s !== 'number') { s = el.value.length; t = s; }
+      el.value = el.value.slice(0, s) + op + el.value.slice(t);
+      el.focus({ preventScroll: true });
+      var pos = s + op.length;
+      try { el.setSelectionRange(pos, pos); } catch (err) {}
+      updatePreview(el, $(row.getAttribute('data-target') + 'Preview'));
+    });
+  });
+
+  [['kcal', 'kcalPreview'], ['protein', 'proteinPreview']].forEach(function (pair) {
+    var el = $(pair[0]), out = $(pair[1]);
+    el.addEventListener('input', function () {
+      var clean = el.value.replace(/[^0-9+\-*/×÷(). ]/g, '');
+      if (clean !== el.value) el.value = clean;
+      updatePreview(el, out);
+    });
+  });
+
   scrim.addEventListener('click', function () {
-    if (confirmDialog.classList.contains('on') || resetDialog.classList.contains('on')) closeAllDialogs();
+    if (confirmDialog.classList.contains('on') || resetDialog.classList.contains('on')) closeDialogs();
     else if (saveSheet.classList.contains('on')) closeSaveSheet();
+    else if (weightSheet.classList.contains('on')) closeWeightSheet();
     else closeSheet();
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (confirmDialog.classList.contains('on') || resetDialog.classList.contains('on')) closeAllDialogs();
+    if (confirmDialog.classList.contains('on') || resetDialog.classList.contains('on')) closeDialogs();
     else if (saveSheet.classList.contains('on')) closeSaveSheet();
+    else if (weightSheet.classList.contains('on')) closeWeightSheet();
     else if (sheet.classList.contains('on')) closeSheet();
     else if (panel.classList.contains('on')) panel.classList.remove('on');
   });
 
-  [kcalEl, proteinEl].forEach(function (el) {
-    el.addEventListener('input', function () {
-      var clean = el.value.replace(/[^\d]/g, '');
-      if (clean !== el.value) el.value = clean;
-    });
-  });
   nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kcalEl.focus(); } });
   kcalEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); proteinEl.focus(); } });
   proteinEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addFood(); } });
 
   /* ---------- 시작 ---------- */
-  Promise.all([load(K_ITEMS), load(K_RECS)]).then(function (res) {
+  Promise.all([load(K_ITEMS, []), load(K_RECS, []), load(K_WEIGHT, 0)]).then(function (res) {
     items = Array.isArray(res[0]) ? res[0].filter(function (d) {
       return d && typeof d.name === 'string' && typeof d.kcal === 'number' && typeof d.protein === 'number';
     }) : [];
     records = Array.isArray(res[1]) ? res[1].filter(function (r) {
       return r && typeof r.name === 'string' && Array.isArray(r.items);
     }) : [];
+    weight = typeof res[2] === 'number' && res[2] > 0 ? res[2] : 0;
     render(false);
     renderArchive();
   });

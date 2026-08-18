@@ -1,5 +1,5 @@
 /* 오프라인에서도 앱이 열리도록 파일을 캐시한다. */
-var CACHE = 'kcal-v5';
+var CACHE = 'kcal-v7';
 var FILES = [
   './',
   './index.html',
